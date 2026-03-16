@@ -115,35 +115,36 @@ public final class ControlFlowFunctions {
     private static final class IfFunction implements ExpressionFunction {
 
         private static final String DESCRIPTION = """
-                **Conditional expression:**  \s
-                `if(condition_1, value_1, ...<condition_N, value_N>, value_if_all_false)`  \s
+                **Conditional expression (If-Then-Else):**  \s
+                `if(condition_1, value_1, ...<condition_N, value_N>, fallback_value)`  \s
 
-                The first expression after a fulfilled condition will be returned.
-                If no condition evaluates to `TRUE` the `else` case, i.e. `value_if_all_false` will be returned.
-                Conditions need to be boolean expressions and all `value_N` expressions have to return the same type.
+                **Match:** The expression immediately after a fulfilled condition will be returned.  \s
+                **Fallback:** If no condition evaluates to `TRUE` the `else` case, i.e. `fallback_value`
+                will be returned.  \s
+                **Data Types:** Conditions (`condition_N`) need to be boolean expressions and all Value
+                expressions (`value_N`) have to return the same type.
                 Integers will be automatically cast to floats if necessary.  \s
 
                 Note that `MISSING` conditions are considered to be `FALSE` for the purposes of this function.
                 """;
 
         private static final String EXAMPLES = """
+                Simple If-Then-Else:
                 ```
                 if(  \s
-                \t $customer_id < 100,  #condition_1  \s
-                \t $customer_name + " is an early customer", #value_1  \s
-                \t $customer_id < 1000, #condtion_2  \s
-                \t $customer_name + " is a mid customer", #value_2 and cond. 1 false  \s
-                \t $customer_name + " is a late customer", #value_if_all_false  \s
+                \t $customer_id < 100,                         #if condition_1  \s
+                \t $customer_name + " is an early customer",   #then value_1  \s
+                \t $customer_name + " is a late customer",     #else fallback_value  \s
                 )
                 ```
-
-                The simplest case has no additional conditions (`if(condition_1, value_1, value_if_all_false)`) and this
-                function becomes a classical *if-then-else*:  \s
+                Multiple Conditions:
                 ```
                 if(  \s
-                \t $customer_id < 100,  #if / condition_1 \s
-                \t $customer_name + " is an early customer", #then / value_1  \s
-                \t $customer_name + " is a late customer", #else / value_if_all_false  \s
+                \t $customer_id < 100,                        #condition_1  \s
+                \t $customer_name + " is an early customer",  #value_1  \s
+                \t $customer_id < 1000,                       #condtion_2  \s
+                \t $customer_name + " is a mid customer",     #value_2  \s
+                \t $customer_name + " is a late customer",    #fallback_value  \s
                 )
                 ```
                     """;
@@ -161,15 +162,19 @@ public final class ControlFlowFunctions {
                 EXAMPLES, //
                 List.of(
                     new Argument("condition_1", OPT_BOOLEAN.name(),
-                        "Boolean condition. See how to chain multiple conditions in description below."),
-                    new Argument("value_1", "ANYTHING", "The first condition to check"),
-                    new Argument("additional_conditions__value_if_all_false", "ANYTHING", """
-                            Pairs of conditions and related expressions executed when the condition evaluates to
-                            `TRUE`. Last argument is the mandatory default ("else" case) to be returned when no
+                        "The first boolean condition to evaluate. "
+                            + "See how to chain multiple conditions in the example below."),
+                    new Argument("value_1", "ANYTHING",
+                        "The value to return if the first condition is TRUE. All values must have the same type."),
+                    new Argument("additional_conditions", "ANYTHING",
+                        "optional pairs of more conditions and values. Must be chained in the pairs as shown below."),
+                    new Argument("fallback_value", "ANYTHING", """
+                            The last argument is the mandatory default ("else" case) to be returned when no
                             condition is fulfilled.""") //
                 ), //
-                "Common return type of conditional expressions", //
-                "Result of the expression belonging to the first matched condition", //
+                "The return type is the common data type of all conditional return values", //
+                "The return value is the result of the expression belonging to the first condition "
+                    + "that evaluates to `TRUE`", //
                 List.of("conditional"), //
                 CATEGORY.fullName(), //
                 "function" //
@@ -242,7 +247,7 @@ public final class ControlFlowFunctions {
 
         private static final String DESCRIPTION = """
                 **Switch expression:**  \s
-                `switch(expression, case_1, value_1, case_2, value_2,..., optional value_if_none_matched)`  \s
+                `switch(expression, case_1, value_1, case_2, value_2,..., optional fallback_value)`  \s
 
                 The switch function executes different expressions based on the value of a given input.
                 It compares the `value` against each provided `case` in order until a match is found.
@@ -260,7 +265,7 @@ public final class ControlFlowFunctions {
                 \t "Elon", 0, #case_1, value_1  \s
                 \t "Mark", 1, #case_2, value_2  \s
                 \t "Jeff", 2, #case_3, value_3  \s
-                \t 100, #value_if_none_matched / default  \s
+                \t 100,       #fallback_value / default  \s
                 )
                 """;
 
@@ -278,19 +283,19 @@ public final class ControlFlowFunctions {
                 DESCRIPTION, //
                 EXAMPLE, //
                 List.of( //
-                    new Argument(SWITCH_EXPRESSION, "STRING | INTEGER | MISSING", "Value to switch on."), //
+                    new Argument(SWITCH_EXPRESSION, "STRING | INTEGER | MISSING",
+                        "Given value to compare to the cases."), //
                     new Argument("case_1", "STRING | INTEGER | MISSING",
                         "Case to check equality against `expression`."), //
                     new Argument("value_1", "ANYTHING",
                         "Expression to execute, when `case_1` matches the `expression`."), //
-                    new Argument("value_if_none_matched", "ANYTHING", """
-                            Optional pairs of `case_N` values to check for equality with the `expression` and `value_N`
-                            expressions. The last argument can be an optional `value_if_none_matched` expression to be
-                            applied as a default when no match is found. If no `value_if_none_matched` expression is
+                    new Argument("fallback_value", "ANYTHING", """
+                            The last argument can be an optional `fallback_value` expression to be applied
+                            as a default when no match is found. If no `fallback_value` expression is
                             provided, the default is `MISSING`.""") //
                 ), //
-                "Common return type of case expressions", //
-                "Result of the expression belonging to the first matched case", //
+                "The return type is the common data type of all conditional return values", //
+                "The return value is the result of the expression belonging to the first matched case", //
                 List.of("conditional"), //
                 CATEGORY.fullName(), //
                 "function" //
