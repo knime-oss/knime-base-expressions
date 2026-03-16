@@ -398,8 +398,12 @@ public final class ControlFlowFunctions {
                 + "At least one branch has to be present to infer the return type for conditional functions.");
         }
 
-        if (!expressions.stream().allMatch(isCompatibleTo(expressions.get(0)))) {
-            return ReturnResult.failure("All branch expressions must have the same type.");
+        var firstMismatch = expressions.stream().filter(isCompatibleTo(expressions.get(0)).negate()).findFirst();
+        if (firstMismatch.isPresent()) {
+            var invalidType = firstMismatch.get();
+            return ReturnResult.<ValueType> failure(
+                "All output values must have the same type, " + "but value 1 is " + expressions.get(0).name()
+                    + " and value " + (expressions.indexOf(invalidType) + 1) + " is " + invalidType.name() + ".");
         }
 
         ValueType commonReturnBaseType =
