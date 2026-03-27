@@ -97,11 +97,13 @@ class ExpressionRowFilterSettings extends ScriptingNodeSettings implements Gener
      * Create a new settings object with the default script.
      */
     ExpressionRowFilterSettings() {
+        this(DEFAULT_SCRIPT);
+    }
+
+    ExpressionRowFilterSettings(final String script) {
         super(SettingsType.MODEL);
-
         this.m_versionSettings = new ExpressionVersionSettings();
-
-        this.m_script = DEFAULT_SCRIPT;
+        this.m_script = script;
     }
 
     @Override

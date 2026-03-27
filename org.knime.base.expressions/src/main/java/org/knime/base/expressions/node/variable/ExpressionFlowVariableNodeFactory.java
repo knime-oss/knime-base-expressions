@@ -54,6 +54,8 @@ import org.knime.core.node.NodeView;
 import org.knime.core.webui.node.dialog.NodeDialog;
 import org.knime.core.webui.node.dialog.NodeDialogFactory;
 import org.knime.core.webui.node.dialog.NodeDialogManager;
+import org.knime.core.webui.node.dialog.kai.KaiNodeInterface;
+import org.knime.core.webui.node.dialog.kai.KaiNodeInterfaceFactory;
 
 /**
  * The factory for the Expression node.
@@ -61,7 +63,7 @@ import org.knime.core.webui.node.dialog.NodeDialogManager;
  * @author Tobias Kampmann, TNG, Germany
  */
 public class ExpressionFlowVariableNodeFactory extends NodeFactory<ExpressionFlowVariableNodeModel>
-    implements NodeDialogFactory {
+    implements NodeDialogFactory, KaiNodeInterfaceFactory {
 
     @Override
     public ExpressionFlowVariableNodeModel createNodeModel() {
@@ -95,8 +97,7 @@ public class ExpressionFlowVariableNodeFactory extends NodeFactory<ExpressionFlo
     }
 
     @Override
-    public boolean hasKaiNodeInterface() {
-        return false;
+    public KaiNodeInterface createKaiNodeInterface() {
+        return new ExpressionFlowVariableKaiNodeInterface();
     }
-
 }
