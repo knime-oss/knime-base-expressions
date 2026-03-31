@@ -123,6 +123,12 @@ public record ExpressionCompileError(String message, CompileErrorType type, Text
             CompileErrorType.EXPRESSION_DEPTH, null);
     }
 
+    static ExpressionCompileError integerTooLargeError(final TextRange location) {
+        return new ExpressionCompileError("The number is too large for an integer. "
+            + "Integer values must be in the range [" + Long.MIN_VALUE + ", " + Long.MAX_VALUE + "].",
+            CompileErrorType.INTEGER_OUT_OF_RANGE, location);
+    }
+
     /** Types of compile errors */
     public enum CompileErrorType {
 
@@ -148,7 +154,10 @@ public record ExpressionCompileError(String message, CompileErrorType type, Text
             AGG_NOT_IMPLEMENTED("Aggregation not implemented error"),
 
             /** Indicates that the expression is too complex, which could cause a StackOverflowError. */
-            EXPRESSION_DEPTH("Expression depth error");
+            EXPRESSION_DEPTH("Expression depth error"),
+
+            /** Indicates that an integer literal is too large to be represented as a 64-bit integer. */
+            INTEGER_OUT_OF_RANGE("Integer out of range error");
 
         private final String m_title;
 

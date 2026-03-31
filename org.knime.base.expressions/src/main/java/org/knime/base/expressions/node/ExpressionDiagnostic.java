@@ -91,6 +91,12 @@ public record ExpressionDiagnostic(String message, String shortMessage, Diagnost
                 DiagnosticSeverity.ERROR, //
                 error.location() //
                 ); //
+            case INTEGER_OUT_OF_RANGE -> new ExpressionDiagnostic( //
+                error.message(), //
+                "The number is out of range for an integer.", //
+                DiagnosticSeverity.ERROR, //
+                error.location() //
+                ); //
             default -> ExpressionDiagnostic.withSameMessage( //
                 error.message(), //
                 DiagnosticSeverity.ERROR, //

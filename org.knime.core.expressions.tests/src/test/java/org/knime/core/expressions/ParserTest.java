@@ -48,6 +48,7 @@
  */
 package org.knime.core.expressions;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -159,6 +160,11 @@ final class ParserTest {
             INT_ZERO("0", INT(0)), //
             INT_10("10", INT(10)), //
             INT_WITH_UNDERSCORE("10_200", INT(10_200)), //
+            INT_SMALL_NEGATIVE("-1", INT(-1)), //
+            INT_MAX("9_223_372_036_854_775_807", INT(Long.MAX_VALUE)), //
+            INT_MAX_NO_UNDERSCORES("9223372036854775807", INT(Long.MAX_VALUE)), //
+            INT_MIN("-9_223_372_036_854_775_808", INT(Long.MIN_VALUE)), //
+            INT_MIN_NO_UNDERSCORES("-9223372036854775808", INT(Long.MIN_VALUE)), //
 
             // FLOAT literal
             FLOAT_SIMPLE("0.1", FLOAT(0.1)), //
@@ -494,6 +500,65 @@ final class ParserTest {
     private static void assertTextLocation(final int expectedStart, final int expectedStop, final Ast node) {
         assertEquals(new TextRange(expectedStart, expectedStop), Parser.getTextLocation(node),
             "should have correct location");
+    }
+
+    @Test
+    void testIntegerTooLarge() {
+        var literal = "99999999999999999999";
+        var e = Assertions.assertThrows(ExpressionCompileException.class, () -> Parser.parse(literal),
+            "Should not parse an integer that is too large");
+        assertEquals(1, e.getErrors().size(), "should have one error");
+        var error = e.getErrors().get(0);
+        assertEquals(CompileErrorType.INTEGER_OUT_OF_RANGE, error.type(), "error type should be INTEGER_OUT_OF_RANGE");
+        assertTrue(error.message().contains(Long.MIN_VALUE + ""), "error message should contain min value");
+        assertTrue(error.message().contains(Long.MAX_VALUE + ""), "error message should contain max value");
+        assertEquals(new TextRange(0, literal.length()), error.location(), "error location should span the literal");
+    }
+
+    @Test
+    void testIntegerBoundaryEdgeCases() {
+        assertDoesNotThrow(() -> Parser.parse("9223372036854775807"),
+            "Long.MAX_VALUE should parse without error");
+        assertDoesNotThrow(() -> Parser.parse("9_223_372_036_854_775_807"),
+            "Long.MAX_VALUE with underscores should parse without error");
+
+        assertDoesNotThrow(() -> Parser.parse("-9223372036854775808"),
+            "Long.MIN_VALUE should parse without error");
+        assertDoesNotThrow(() -> Parser.parse("-9_223_372_036_854_775_808"),
+            "Long.MIN_VALUE with underscores should parse without error");
+
+        var tooLargePositive = "9223372036854775808";
+        var eTooLargePositive = Assertions.assertThrows(ExpressionCompileException.class,
+            () -> Parser.parse(tooLargePositive),
+            "Long.MAX_VALUE + 1 as a positive literal should not parse");
+        assertEquals(CompileErrorType.INTEGER_OUT_OF_RANGE, eTooLargePositive.getErrors().get(0).type(),
+            "error type should be INTEGER_OUT_OF_RANGE");
+        assertEquals(new TextRange(0, tooLargePositive.length()), eTooLargePositive.getErrors().get(0).location(),
+            "error location should span the literal");
+
+        var tooLargeNegative = "-9223372036854775809";
+        var eTooLargeNegative = Assertions.assertThrows(ExpressionCompileException.class,
+            () -> Parser.parse(tooLargeNegative),
+            "Long.MIN_VALUE - 1 should not parse");
+        assertEquals(CompileErrorType.INTEGER_OUT_OF_RANGE, eTooLargeNegative.getErrors().get(0).type(),
+            "error type should be INTEGER_OUT_OF_RANGE");
+        var tooLargeNegativePart = "9223372036854775809";
+        assertEquals(new TextRange(1, 1 + tooLargeNegativePart.length()),
+            eTooLargeNegative.getErrors().get(0).location(),
+            "error location should span the integer token, not the leading minus");
+    }
+
+    @Test
+    void testColumnAccessOffsetTooLarge() {
+        var offset = "999999999999999999999";
+        var e = Assertions.assertThrows(ExpressionCompileException.class,
+            () -> Parser.parse("$[\"col\", " + offset + "]"),
+            "Should not parse a column access with an offset that is too large");
+        assertEquals(1, e.getErrors().size(), "should have one error");
+        var error = e.getErrors().get(0);
+        assertEquals(CompileErrorType.INTEGER_OUT_OF_RANGE, error.type(), "error type should be INTEGER_OUT_OF_RANGE");
+        assertTrue(error.message().contains(Long.MIN_VALUE + ""), "error message should contain min value");
+        assertTrue(error.message().contains(Long.MAX_VALUE + ""), "error message should contain max value");
     }
 
     @ParameterizedTest

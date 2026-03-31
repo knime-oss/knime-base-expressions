@@ -274,6 +274,14 @@ final class Parser {
         public Ast visitUnaryOp(final UnaryOpContext ctx) {
             var op = mapUnaryOperator(ctx.op);
             return runWithDepthGuard(() -> {
+                // Handle the special case of unary minus on the minimum long value, as this would otherwise cause an
+                // overflow when parsed as a positive number first
+                if (op == UnaryOperator.MINUS && ctx.expr() instanceof KnimeExpressionParser.AtomExprContext atomExpr
+                    && atomExpr.atom().INTEGER() != null
+                    && "9223372036854775808".equals(atomExpr.atom().INTEGER().getText().replace("_", ""))) {
+                    return integerConstant(Long.MIN_VALUE, createData(getLocation(ctx)));
+                }
+
                 var arg = ctx.getChild(1).accept(this);
                 // Handle unary minus on numbers
                 if (op == UnaryOperator.MINUS) {
@@ -315,7 +323,7 @@ final class Parser {
             var col = ctx.shortName != null ? ctx.shortName.getText().substring(1) : parseStringLiteral(ctx.longName);
 
             var offsetSign = ctx.minus == null ? 1 : -1;
-            var offsetValue = ctx.offset != null ? Long.parseLong(ctx.offset.getText().replace("_", "")) : 0;
+            var offsetValue = ctx.offset != null ? parseIntegerValue(ctx.offset) : 0;
             var offset = offsetSign * offsetValue;
 
             return columnAccess(col, offset, createData(getLocation(ctx)));
@@ -481,6 +489,18 @@ final class Parser {
             throw syntaxError(node.getText(), getLocation(node.getSymbol()));
         }
 
+        private static long parseIntegerValue(final Token symbol) {
+            try {
+                return Long.parseLong(symbol.getText().replace("_", ""));
+            } catch (NumberFormatException e) {
+                throw new RuntimeSyntaxError(ExpressionCompileError.integerTooLargeError(getLocation(symbol)));
+            }
+        }
+
+        private static Ast.IntegerConstant parseIntegerLiteral(final Token symbol, final Map<String, Object> data) {
+            return integerConstant(parseIntegerValue(symbol), data);
+        }
+
         @Override
         public Ast visitTerminal(final TerminalNode node) {
             var symbol = node.getSymbol();
@@ -490,7 +510,7 @@ final class Parser {
                 case KnimeExpressionParser.BOOLEAN -> //
                         booleanConstant(Boolean.parseBoolean(symbol.getText()), data);
                 case KnimeExpressionParser.INTEGER -> //
-                        integerConstant(Long.parseLong(symbol.getText().replace("_", "")), data);
+                        parseIntegerLiteral(symbol, data);
                 case KnimeExpressionParser.FLOAT -> //
                         floatConstant(Double.parseDouble(symbol.getText().replace("_", "")), data);
                 case KnimeExpressionParser.STRING -> //
