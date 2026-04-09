@@ -267,4 +267,25 @@ final class ExpressionRowMapperNodeScriptingDiagnosticsTest {
             "Expected invalid expression error message." //
         );
     }
+
+    @Test
+    void testIntegerOutOfRange() {
+        var service = createService(getWorkflowControl(TABLE_SPECS, FLOW_VARIABLES));
+        var result = service.getRowMapperDiagnostics(new String[]{"9999999999999999999"}, new String[]{"out"});
+
+        assertEquals(1, result.size(), "Expected diagnostics for one expression.");
+        assertFalse(result.get(0).diagnostics().isEmpty(), "Expected error for integer overflow.");
+        assertEquals(DiagnosticSeverity.ERROR, result.get(0).diagnostics().get(0).severity(),
+            "Expected error severity for integer overflow.");
+        assertEquals("The number is out of range for an integer.", //
+            result.get(0).diagnostics().get(0).shortMessage(), //
+            "Expected short message for integer overflow." //
+        );
+        assertEquals(
+            "The number is too large for an integer. Integer values must be in the range "
+                + "[-9223372036854775808, 9223372036854775807].", //
+            result.get(0).diagnostics().get(0).message(), //
+            "Expected integer overflow error message." //
+        );
+    }
 }
