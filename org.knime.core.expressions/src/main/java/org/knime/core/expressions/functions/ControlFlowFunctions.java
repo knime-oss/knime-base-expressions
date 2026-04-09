@@ -167,7 +167,8 @@ public final class ControlFlowFunctions {
                     new Argument("value_1", "ANYTHING",
                         "The value to return if the first condition is TRUE. All values must have the same type."),
                     new Argument("additional_conditions", "ANYTHING",
-                        "optional pairs of more conditions and values. Must be chained in the pairs as shown below."),
+                        "This argument consists of optional pairs of additional conditions and values, "
+                            + "which must be chained in pairs as shown below."),
                     new Argument("fallback_value", "ANYTHING", """
                             The last argument is the mandatory default ("else" case) to be returned when no
                             condition is fulfilled.""") //
