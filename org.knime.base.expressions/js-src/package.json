@@ -32,7 +32,7 @@
     "@knime/styles": "1.10.0",
     "@knime/ui-extension-renderer": "2.4.0",
     "@knime/ui-extension-service": "2.6.0",
-    "@vueuse/core": "13.8.0",
+    "@vueuse/core": "14.2.1",
     "consola": "3.4.2",
     "markdown-it": "14.1.0",
     "uuid": "11.1.0",
