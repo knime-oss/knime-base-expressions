@@ -56,8 +56,8 @@ import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.webui.data.RpcDataService;
-import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettingsSerializer;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.selection.SelectionMode;
+import org.knime.core.webui.node.dialog.defaultdialog.util.serialize.NodeParametersSerializer;
+import org.knime.core.webui.node.view.parameters.selection.SelectionMode;
 import org.knime.core.webui.node.view.table.RowHeightPersistorUtil;
 import org.knime.core.webui.node.view.table.TableViewUtil;
 import org.knime.core.webui.node.view.table.TableViewViewSettings;
@@ -132,7 +132,7 @@ public class OutputTablePreview {
         tab.m_showOnlySelectedRowsConfigurable = false;
         tab.m_enableColumnSearch = false;
         try {
-            return new DefaultNodeSettingsSerializer<>()
+            return new NodeParametersSerializer<>()
                 .serialize(Map.of("result", new TableViewInitialDataImpl(tab, this::getTable, m_tableViewDataService)));
         } catch (IOException e) {
             NodeLogger.getLogger(this.getClass()).error("Failed to serialize the initial data", e);
