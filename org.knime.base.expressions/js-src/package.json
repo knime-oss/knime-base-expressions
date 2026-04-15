@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@knime/components": "1.43.0",
-    "@knime/kds-components": "0.5.2",
+    "@knime/kds-components": "0.23.1",
     "@knime/scripting-editor": "0.0.121",
     "@knime/styles": "1.10.0",
     "@knime/ui-extension-renderer": "2.4.0",
