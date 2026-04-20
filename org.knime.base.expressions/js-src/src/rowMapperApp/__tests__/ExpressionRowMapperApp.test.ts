@@ -54,7 +54,6 @@ describe("ExpressionRowMapperApp.vue", () => {
     const wrapper = mount(ExpressionRowMapperApp, {
       global: {
         stubs: {
-          TabBar: true,
           OutputConsole: true,
         },
       },

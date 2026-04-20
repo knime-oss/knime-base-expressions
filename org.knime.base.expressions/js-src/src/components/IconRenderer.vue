@@ -10,7 +10,7 @@ const props = defineProps<IconRendererProps>();
 
 <template>
   <KdsButton
-    aria-label="Replaced column"
+    ariaLabel="Replaced column"
     variant="transparent"
     size="xsmall"
     leading-icon="replace"

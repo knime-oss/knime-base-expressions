@@ -48,7 +48,6 @@ describe("ExpressionsRowFilterApp.vue", () => {
     const wrapper = mount(ExpressionRowFilterApp, {
       global: {
         stubs: {
-          TabBar: true,
           OutputConsole: true,
         },
       },

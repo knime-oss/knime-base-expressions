@@ -53,7 +53,6 @@ describe("ExpressionFlowVariableApp.vue", () => {
     const wrapper = mount(ExpressionFlowVariableApp, {
       global: {
         stubs: {
-          TabBar: true,
           OutputConsole: true,
         },
       },
