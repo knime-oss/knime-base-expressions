@@ -651,6 +651,35 @@ describe("MultiEditorContainer", () => {
         expect(restoredSettings).toBe(initialSettings);
       },
     );
+
+    it("should mark as dirty when editors are reordered", async () => {
+      const settingsStateMock = setupSettingsStateMock();
+      const { wrapper } = await doMount();
+
+      const initialSettings = settingsStateMock.initialSettings;
+
+      // Move first editor down
+      const editors = wrapper.findAllComponents({
+        name: "ExpressionEditorPane",
+      });
+      await editors[0].vm.$emit("move-down", extractKeysFromWrapper(wrapper.vm)[0]);
+      await nextTick();
+
+      // Settings should have changed
+      const newSettings = getLastSettings(settingsStateMock);
+      expect(newSettings).not.toBe(initialSettings);
+
+      // Move it back up (the editor that was first is now second)
+      const editorsAfterMove = wrapper.findAllComponents({
+        name: "ExpressionEditorPane",
+      });
+      editorsAfterMove[1].vm.$emit("move-up", extractKeysFromWrapper(wrapper.vm)[1]);
+      await nextTick();
+
+      // Settings should equal initial settings again
+      const restoredSettings = getLastSettings(settingsStateMock);
+      expect(restoredSettings).toBe(initialSettings);
+    });
   });
 
   describe("filtering items starting with 'knime'", () => {

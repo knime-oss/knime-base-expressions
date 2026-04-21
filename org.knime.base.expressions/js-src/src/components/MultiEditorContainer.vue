@@ -402,6 +402,7 @@ const onEditorRequestedMoveUp = (key: string) => {
     orderedEditorKeys[index],
   ];
   // Note: we do not change the focus
+  emitOnChange();
 };
 
 const onEditorRequestedMoveDown = (key: string) => {
@@ -416,6 +417,7 @@ const onEditorRequestedMoveDown = (key: string) => {
     orderedEditorKeys[index],
   ];
   // Note: we do not change the focus
+  emitOnChange();
 };
 
 const onEditorRequestedCopyBelow = async (key: string) => {
