@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
-import { flushPromises, mount } from "@vue/test-utils";
+import { flushPromises } from "@vue/test-utils";
+
+import { KdsButton } from "@knime/kds-components";
 
 import { FLOW_VARIABLE_INITIAL_DATA } from "@/__mocks__/mock-data";
 import type { Diagnostic } from "@/generalDiagnostics";
-import registerKnimeExpressionLanguage from "@/languageSupport/registerKnimeExpressionLanguage";
+import {
+  describeCommonAppTests,
+  mountApp,
+} from "../../../test-setup/shared-stubs";
 import ExpressionFlowVariableApp from "../ExpressionFlowVariableApp.vue";
 import { DEFAULT_FLOW_VARIABLE_INITIAL_SETTINGS } from "../__mocks__/browser-mock-flow-variable-services";
 
@@ -49,57 +54,16 @@ vi.mock("@/flowVariableApp/expressionFlowVariableDiagnostics", () => ({
 }));
 
 describe("ExpressionFlowVariableApp.vue", () => {
-  const doMount = () => {
-    const wrapper = mount(ExpressionFlowVariableApp, {
-      global: {
-        stubs: {
-          OutputConsole: true,
-        },
-      },
-    });
-    return { wrapper };
-  };
+  const doMount = () => mountApp(ExpressionFlowVariableApp);
 
   beforeEach(() => {
     vi.resetModules();
   });
 
-  it("renders the ScriptingEditor component with the correct language", async () => {
-    const { wrapper } = doMount();
-
-    await flushPromises();
-    await nextTick();
-
-    const scriptingComponent = wrapper.findComponent({
-      name: "ScriptingEditor",
-    });
-    expect(scriptingComponent.exists()).toBeTruthy();
-    expect(scriptingComponent.props("language")).toBe("knime-expression");
-  });
-
-  it("registers the knime expression language and runs diagnostics", async () => {
-    doMount();
-
-    await flushPromises();
-
-    expect(registerKnimeExpressionLanguage).toHaveBeenCalled();
-  });
-
-  it("renders function catalog with data from service", async () => {
-    const { wrapper } = doMount();
-
-    // Resolve the promise - the function catalog should now be rendered
-    await flushPromises();
-
-    const functionCatalog = wrapper.findComponent({ name: "FunctionCatalog" });
-    expect(functionCatalog.exists()).toBeTruthy();
-    expect(functionCatalog.props("functionCatalogData")).toEqual(
-      FLOW_VARIABLE_INITIAL_DATA.functionCatalog,
-    );
-  });
+  describeCommonAppTests(doMount, FLOW_VARIABLE_INITIAL_DATA);
 
   it("renders flow variable selector and check that it is updated when promises are resolved", async () => {
-    const { wrapper } = doMount();
+    const wrapper = doMount();
 
     await flushPromises();
     await nextTick();
@@ -118,5 +82,36 @@ describe("ExpressionFlowVariableApp.vue", () => {
       outputMode: "APPEND",
       replace: DEFAULT_FLOW_VARIABLE_INITIAL_SETTINGS.replacedFlowVariables[0],
     });
+  });
+
+  it("enables evaluate button when diagnostics have no errors", async () => {
+    const wrapper = doMount();
+
+    await flushPromises();
+    await nextTick();
+
+    const button = wrapper.findComponent(KdsButton);
+    expect(button.exists()).toBeTruthy();
+    expect(button.props("disabled")).toBe(false);
+  });
+
+  it("disables evaluate button when diagnostics return syntax errors", async () => {
+    const { runFlowVariableDiagnostics } =
+      await import("@/flowVariableApp/expressionFlowVariableDiagnostics");
+    vi.mocked(runFlowVariableDiagnostics).mockResolvedValue([
+      {
+        errorState: { level: "ERROR", message: "syntax error" },
+        returnType: { displayName: "BOOLEAN" },
+      } satisfies Diagnostic,
+    ]);
+
+    const wrapper = doMount();
+
+    await flushPromises();
+    await nextTick();
+
+    const button = wrapper.findComponent(KdsButton);
+    expect(button.exists()).toBeTruthy();
+    expect(button.props("disabled")).toBe(true);
   });
 });

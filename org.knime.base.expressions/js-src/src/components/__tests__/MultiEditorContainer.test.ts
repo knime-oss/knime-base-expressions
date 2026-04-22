@@ -662,7 +662,10 @@ describe("MultiEditorContainer", () => {
       const editors = wrapper.findAllComponents({
         name: "ExpressionEditorPane",
       });
-      await editors[0].vm.$emit("move-down", extractKeysFromWrapper(wrapper.vm)[0]);
+      await editors[0].vm.$emit(
+        "move-down",
+        extractKeysFromWrapper(wrapper.vm)[0],
+      );
       await nextTick();
 
       // Settings should have changed
@@ -673,7 +676,10 @@ describe("MultiEditorContainer", () => {
       const editorsAfterMove = wrapper.findAllComponents({
         name: "ExpressionEditorPane",
       });
-      editorsAfterMove[1].vm.$emit("move-up", extractKeysFromWrapper(wrapper.vm)[1]);
+      editorsAfterMove[1].vm.$emit(
+        "move-up",
+        extractKeysFromWrapper(wrapper.vm)[1],
+      );
       await nextTick();
 
       // Settings should equal initial settings again

@@ -18,10 +18,7 @@ import {
   LANGUAGE,
   NO_DATA_TEXT,
 } from "@/common/constants";
-import {
-  mapConnectionInfoToErrorMessage,
-  registerInsertionListener,
-} from "@/common/functions";
+import { registerInsertionListener } from "@/common/functions";
 import type { ExpressionVersion } from "@/common/types";
 import ExpressionEditorPane, {
   type ExpressionEditorPaneExposes,
@@ -155,18 +152,7 @@ onKeyStroke("Enter", (evt: KeyboardEvent) => {
   }
 });
 
-const runButtonDisabledErrorReason = computed(() => {
-  const connectionErrors = mapConnectionInfoToErrorMessage(
-    initialData.inputConnectionInfo,
-  );
-  if (connectionErrors) {
-    return connectionErrors;
-  } else if (errorState.value.level === "ERROR") {
-    return "To evaluate your expression, resolve existing errors first.";
-  } else {
-    return null;
-  }
-});
+const runButtonDisabled = computed(() => errorState.value.level === "ERROR");
 </script>
 
 <template>
@@ -228,7 +214,7 @@ const runButtonDisabledErrorReason = computed(() => {
       <!-- Controls displayed once only -->
       <template #code-editor-controls="{ showButtonText }">
         <RunButton
-          :run-button-disabled-error-reason="runButtonDisabledErrorReason"
+          :disabled="runButtonDisabled"
           :show-button-text="showButtonText"
           @run-expressions="runRowFilterExpressions"
         />

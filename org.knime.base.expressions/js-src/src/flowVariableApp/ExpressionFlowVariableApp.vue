@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 
+import { KdsButton } from "@knime/kds-components";
 import {
   type InputOutputModel,
   InputOutputPane,
@@ -26,7 +27,6 @@ import type {
   AllowedDropDownValue,
   SelectorState,
 } from "@/components/OutputSelector.vue";
-import SimpleRunButton from "@/components/SimpleRunButton.vue";
 import FunctionCatalog from "@/components/function-catalog/FunctionCatalog.vue";
 import { getFlowVariableInitialDataService } from "@/expressionInitialDataService";
 import {
@@ -39,7 +39,7 @@ import { runOutputDiagnostics } from "@/generalDiagnostics";
 import registerKnimeExpressionLanguage from "@/languageSupport/registerKnimeExpressionLanguage";
 
 // Input flowVariables helpers
-const runButtonDisabledErrorReason = ref<string | null>(null);
+const runButtonDisabled = ref(false);
 const initialData = getFlowVariableInitialDataService().getInitialData();
 const initialSettings = getFlowVariableSettingsService().getSettings();
 const multiEditorContainerRef =
@@ -162,15 +162,8 @@ const runDiagnosticsFunction = async ({
   const haveSyntaxErrors = diagnostics.some(
     ({ errorState }) => errorState.level === "ERROR",
   );
-  if (haveSyntaxErrors) {
-    runButtonDisabledErrorReason.value =
-      "To evaluate your expression, first resolve syntax errors.";
-  } else if (haveFlowVariableErrors) {
-    runButtonDisabledErrorReason.value =
-      "To evaluate your expression, first resolve flow variable output errors.";
-  } else {
-    runButtonDisabledErrorReason.value = null;
-  }
+
+  runButtonDisabled.value = haveFlowVariableErrors || haveSyntaxErrors;
 
   return diagnostics.map(({ returnType }) => returnType);
 };
@@ -312,10 +305,14 @@ getFlowVariableSettingsService().registerSettingsGetterForApply(
 
       <!-- Controls displayed once only -->
       <template #code-editor-controls="{ showButtonText }">
-        <SimpleRunButton
-          :run-button-disabled-error-reason="runButtonDisabledErrorReason"
-          :show-button-text="showButtonText"
-          @run-expressions="
+        <KdsButton
+          :disabled="runButtonDisabled"
+          :label="showButtonText ? 'Evaluate' : ''"
+          :aria-label="showButtonText ? undefined : 'Evaluate expressions'"
+          leading-icon="execute"
+          size="medium"
+          variant="filled"
+          @click="
             () =>
               runFlowVariableExpressions(
                 multiEditorContainerRef!.getOrderedEditorStates(),
@@ -331,13 +328,4 @@ getFlowVariableSettingsService().registerSettingsGetterForApply(
 @import url("@knime/styles/css");
 @import url("@knime/kds-styles/kds-variables.css");
 @import url("@knime/kds-styles/kds-legacy-theme.css");
-</style>
-
-<style lang="postcss" scoped>
-.no-editors {
-  position: absolute;
-  inset: calc(50% - 25px);
-  width: 50px;
-  height: 50px;
-}
 </style>

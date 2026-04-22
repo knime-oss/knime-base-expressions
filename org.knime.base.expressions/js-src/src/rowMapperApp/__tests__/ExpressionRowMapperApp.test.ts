@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
-import { flushPromises, mount } from "@vue/test-utils";
+import { flushPromises } from "@vue/test-utils";
 
 import { ROW_MAPPER_INITIAL_DATA } from "@/__mocks__/mock-data";
 import type { Diagnostic } from "@/generalDiagnostics";
-import registerKnimeExpressionLanguage from "@/languageSupport/registerKnimeExpressionLanguage";
+import {
+  describeCommonAppTests,
+  mountApp,
+} from "../../../test-setup/shared-stubs";
 import ExpressionRowMapperApp from "../ExpressionRowMapperApp.vue";
 import { DEFAULT_ROW_MAPPER_INITIAL_SETTINGS } from "../__mocks__/browser-mock-row-mapper-services";
 
@@ -50,57 +53,16 @@ vi.mock("@/rowMapperApp/expressionRowMapperDiagnostics", () => ({
 }));
 
 describe("ExpressionRowMapperApp.vue", () => {
-  const doMount = () => {
-    const wrapper = mount(ExpressionRowMapperApp, {
-      global: {
-        stubs: {
-          OutputConsole: true,
-        },
-      },
-    });
-    return { wrapper };
-  };
+  const doMount = () => mountApp(ExpressionRowMapperApp);
 
   beforeEach(() => {
     vi.resetModules();
   });
 
-  it("renders the ScriptingEditor component with the correct language", async () => {
-    const { wrapper } = doMount();
-
-    await flushPromises();
-    await nextTick();
-
-    const scriptingComponent = wrapper.findComponent({
-      name: "ScriptingEditor",
-    });
-    expect(scriptingComponent.exists()).toBeTruthy();
-    expect(scriptingComponent.props("language")).toBe("knime-expression");
-  });
-
-  it("registers the knime expression language", async () => {
-    doMount();
-
-    await flushPromises();
-
-    expect(registerKnimeExpressionLanguage).toHaveBeenCalled();
-  });
-
-  it("renders function catalog with data from service", async () => {
-    const { wrapper } = doMount();
-
-    // Resolve the promise - the function catalog should now be rendered
-    await flushPromises();
-
-    const functionCatalog = wrapper.findComponent({ name: "FunctionCatalog" });
-    expect(functionCatalog.exists()).toBeTruthy();
-    expect(functionCatalog.props("functionCatalogData")).toEqual(
-      ROW_MAPPER_INITIAL_DATA.functionCatalog,
-    );
-  });
+  describeCommonAppTests(doMount, ROW_MAPPER_INITIAL_DATA);
 
   it("renders column selector and check that it is updated when promises are resolved", async () => {
-    const { wrapper } = doMount();
+    const wrapper = doMount();
 
     await flushPromises();
     await nextTick();

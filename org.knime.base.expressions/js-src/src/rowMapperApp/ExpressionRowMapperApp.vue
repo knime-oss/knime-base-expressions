@@ -19,7 +19,6 @@ import {
   LANGUAGE,
   NO_DATA_TEXT,
 } from "@/common/constants";
-import { mapConnectionInfoToErrorMessage } from "@/common/functions";
 import {
   buildAppendedOutput,
   replaceSubItems,
@@ -44,7 +43,7 @@ import { runRowMapperDiagnostics } from "@/rowMapperApp/expressionRowMapperDiagn
 
 const initialData = getRowMapperInitialDataService().getInitialData();
 const initialSettings = getRowMapperSettingsService().getSettings();
-const runButtonDisabledErrorReason = ref<string | null>(null);
+const runButtonDisabled = ref(false);
 const multiEditorContainerRef =
   ref<InstanceType<typeof MultiEditorContainer>>();
 const currentInputOutputItems = ref<InputOutputModel[]>();
@@ -159,25 +158,12 @@ const runDiagnosticsFunction = async ({
     );
   }
 
-  const connectionErrors = mapConnectionInfoToErrorMessage(
-    initialData.inputConnectionInfo,
-  );
   const haveColumnErrors = columnErrorMessages.some((error) => error !== null);
   const haveSyntaxErrors = diagnostics.some(
     ({ errorState }) => errorState.level === "ERROR",
   );
 
-  if (connectionErrors) {
-    runButtonDisabledErrorReason.value = connectionErrors;
-  } else if (haveSyntaxErrors) {
-    runButtonDisabledErrorReason.value =
-      "To evaluate your expression, resolve existing errors first.";
-  } else if (haveColumnErrors) {
-    runButtonDisabledErrorReason.value =
-      "To evaluate your expression, first resolve column output errors.";
-  } else {
-    runButtonDisabledErrorReason.value = null;
-  }
+  runButtonDisabled.value = haveSyntaxErrors || haveColumnErrors;
 
   return diagnostics.map(({ returnType }) => returnType);
 };
@@ -317,7 +303,7 @@ getRowMapperSettingsService().registerSettingsGetterForApply(
       <!-- Controls displayed once only -->
       <template #code-editor-controls="{ showButtonText }">
         <RunButton
-          :run-button-disabled-error-reason="runButtonDisabledErrorReason"
+          :disabled="runButtonDisabled"
           :show-button-text="showButtonText"
           @run-expressions="
             (numRows) =>
