@@ -60,7 +60,6 @@ import org.knime.core.webui.node.dialog.NodeDialogManager;
  *
  * @author Benjamin Wilhelm, KNIME GmbH, Berlin, Germany
  */
-@SuppressWarnings("restriction") // webui node dialogs are not API yet
 public class ExpressionRowMapperNodeFactory extends NodeFactory<ExpressionRowMapperNodeModel>
     implements NodeDialogFactory {
 
@@ -94,4 +93,10 @@ public class ExpressionRowMapperNodeFactory extends NodeFactory<ExpressionRowMap
     public NodeDialog createNodeDialog() {
         return new ExpressionRowMapperNodeDialog();
     }
+
+    @Override
+    public boolean hasKaiNodeInterface() {
+        return false;
+    }
+
 }

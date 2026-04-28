@@ -62,7 +62,7 @@ import org.knime.node.parameters.widget.choices.TypedStringChoice;
  *
  * @author Tobias Kampmann, TNG, Germany
  */
-@SuppressWarnings("restriction") // webui is not public API yet
+// webui is not public API yet
 public final class ExpressionNodeDialogUtils {
 
     private ExpressionNodeDialogUtils() {
