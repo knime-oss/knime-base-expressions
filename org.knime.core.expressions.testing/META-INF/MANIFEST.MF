@@ -2,12 +2,11 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: KNIME Expressions Testing Utilities
 Bundle-SymbolicName: org.knime.core.expressions.testing;singleton:=true
-Bundle-Version: 5.9.0.qualifier
+Bundle-Version: 5.12.0.qualifier
 Bundle-Vendor: KNIME AG, Zurich, Switzerland
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Bundle-ActivationPolicy: lazy
-Require-Bundle: 
- org.knime.core.expressions;bundle-version="[5.6.0,6.0.0)",
+Require-Bundle: org.knime.core.expressions;bundle-version="[5.12.0,6.0.0)",
  junit-jupiter-api;bundle-version="[5.9.2,6.0.0)",
  junit-jupiter-params;bundle-version="[5.9.2,6.0.0)",
  assertj-core;bundle-version="[3.27.3,4.0.0)"
