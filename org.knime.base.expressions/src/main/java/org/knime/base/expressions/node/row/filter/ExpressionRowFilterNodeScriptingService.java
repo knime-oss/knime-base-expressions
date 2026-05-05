@@ -212,6 +212,9 @@ final class ExpressionRowFilterNodeScriptingService extends ScriptingService {
                 throw new IllegalArgumentException("Number of preview rows must be at most 1000");
             }
 
+            var wfc = getWorkflowControl();
+            ExpressionDiagnostic.checkInputAvailable(wfc.getInputSpec()[0], wfc.getInputData()[0]);
+
             var warnings = new ExpressionDiagnostic[1];
 
             try {

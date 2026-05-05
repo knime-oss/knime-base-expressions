@@ -55,6 +55,10 @@ import java.util.function.Consumer;
 import org.knime.core.expressions.ExpressionCompileError;
 import org.knime.core.expressions.ExpressionCompileException;
 import org.knime.core.expressions.TextRange;
+import org.knime.core.node.BufferedDataTable;
+import org.knime.core.node.port.PortObject;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.port.inactive.InactiveBranchPortObjectSpec;
 
 /**
  * Represents a diagnostic message for an expression.
@@ -78,6 +82,27 @@ public record ExpressionDiagnostic(String message, String shortMessage, Diagnost
         DiagnosticSeverity.ERROR, //
         null //
     ));
+
+    /**
+     * Throws an {@link IllegalStateException} with a user-facing message if the input table is not available.
+     * Distinguishes the three actionable cases: not connected, inactive branch, predecessor not executed.
+     *
+     * @param inputSpec the spec at the input port, may be {@code null}
+     * @param inputData the data at the input port, may be {@code null}
+     * @throws IllegalStateException if the input table is not available
+     */
+    public static void checkInputAvailable(final PortObjectSpec inputSpec, final PortObject inputData) {
+        if (inputSpec == null) {
+            throw new IllegalStateException("No input table connected. Connect a node to the input.");
+        }
+        if (inputSpec instanceof InactiveBranchPortObjectSpec) {
+            throw new IllegalStateException("The input connection is inactive. Connect an active table.");
+        }
+        if (!(inputData instanceof BufferedDataTable)) {
+            throw new IllegalStateException(
+                "The predecessor node has not been executed yet. Execute it before evaluating the expression.");
+        }
+    }
 
     /**
      * @param error the error to convert to a diagnostic
