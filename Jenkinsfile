@@ -18,7 +18,7 @@ properties([
 ])
 
 try {
-    node('maven && java21') {
+    node('maven && java21 && small') {
         knimetools.defaultTychoBuild(updateSiteProject: 'org.knime.update.base.expressions')
 
         workflowTests.runTests(
@@ -32,8 +32,7 @@ try {
 
         stage('Sonarqube analysis') {
             env.lastStage = env.STAGE_NAME
-            // TODO(workflow-tests) remove empty list once workflow tests are enabled
-            workflowTests.runSonar([])
+            workflowTests.runSonar(withOutNode: true)
         }
 
         owasp.sendNodeJSSBOMs(readMavenPom(file: 'pom.xml').properties['revision'])
@@ -41,7 +40,7 @@ try {
 
     // TODO run on a specific benchmark node
     if (params["RUN_BENCHMARKS"]) {
-        node('maven && java21 && ubuntu22.04 && workflow-tests') {
+        node('workflow-tests && java21 && ubuntu22.04') {
             stage('Run benchmarks') {
                 env.lastStage = env.STAGE_NAME
 
