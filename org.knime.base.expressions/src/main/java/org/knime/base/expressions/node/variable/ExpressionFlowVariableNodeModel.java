@@ -94,6 +94,7 @@ import org.knime.core.node.workflow.VariableType.DoubleType;
 import org.knime.core.node.workflow.VariableType.IntType;
 import org.knime.core.node.workflow.VariableType.LongType;
 import org.knime.core.node.workflow.VariableType.StringType;
+import org.knime.core.node.workflow.VariableTypeRegistry;
 
 /**
  * The node model for the Flow variable Expression node.
@@ -134,16 +135,21 @@ final class ExpressionFlowVariableNodeModel extends NodeModel {
         // it throws an InvalidSettingsException instead of returning a Diagnostic.
         // Additionally, it checks for correct flow variable replacement
 
-        // Add existing flow variables
+        // Supported flow variables (used for type inference and evaluation)
         var availableFlowVariables =
             new HashMap<>(getAvailableInputFlowVariables(ExpressionRunnerUtils.SUPPORTED_FLOW_VARIABLE_TYPES));
+        // All input flow variable names, including unsupported types. Unsupported variables can be
+        // replaced (the new value shadows the existing one on the stack) but cannot be referenced
+        // inside an expression.
+        var allInputFlowVariableNames =
+            getAvailableInputFlowVariables(VariableTypeRegistry.getInstance().getAllTypes()).keySet();
 
         for (int i = 0; i < m_settings.getNumScripts(); i++) {
             var expression = m_settings.getScripts().get(i);
             var name = m_settings.getActiveOutputFlowVariables().get(i);
 
             validateName(name, m_settings.getFlowVariableInsertionModes().get(i),
-                availableFlowVariables.containsKey(name));
+                allInputFlowVariableNames.contains(name) || availableFlowVariables.containsKey(name));
 
             try {
                 var ast = Expressions.parse(expression);

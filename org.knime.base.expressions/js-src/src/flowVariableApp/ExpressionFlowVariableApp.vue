@@ -272,18 +272,16 @@ getFlowVariableSettingsService().registerSettingsGetterForApply(
             }))
           "
           :replaceable-items-in-input-table="
-            initialData.flowVariables.subItems
-              ?.filter((c) => c.supported)
-              .map(
-                (c): AllowedDropDownValue => ({
-                  id: c.name,
-                  text: c.name,
-                  ...(c.type.id &&
-                    c.type.title && {
-                      type: { id: c.type.id, text: c.type.title },
-                    }),
-                }),
-              ) ?? []
+            initialData.flowVariables.subItems?.map(
+              (c): AllowedDropDownValue => ({
+                id: c.name,
+                text: c.name,
+                ...(c.type.id &&
+                  c.type.title && {
+                    type: { id: c.type.id, text: c.type.title },
+                  }),
+              }),
+            ) ?? []
           "
           @on-change="onChange"
           @run-expressions="runFlowVariableExpressions"
