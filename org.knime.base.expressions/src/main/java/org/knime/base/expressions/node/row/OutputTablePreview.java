@@ -182,6 +182,6 @@ public class OutputTablePreview {
     }
 
     private void cleanUpTableDataService() {
-        TableViewUtil.deactivateTableViewDataService(m_tableViewDataService, DUMMY_TABLE_ID);
+        TableViewUtil.deactivateLegacyTableViewDataService(m_tableViewDataService, DUMMY_TABLE_ID);
     }
 }
