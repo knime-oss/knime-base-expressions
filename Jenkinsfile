@@ -39,7 +39,7 @@ try {
     }
 
     // TODO run on a specific benchmark node
-    if (params["RUN_BENCHMARKS"]) {
+    if (params["RUN_BENCHMARKS"] && !params.SKIP_TESTS) {
         node('workflow-tests && java21 && ubuntu22.04') {
             stage('Run benchmarks') {
                 env.lastStage = env.STAGE_NAME
